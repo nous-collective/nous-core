@@ -1,0 +1,21 @@
+# Environment — NEVER commit
+.env
+*.local
+
+# Hardhat
+artifacts/
+cache/
+typechain-types/
+deployments-*.json
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+
+# Proof files (contain provider nonces)
+proof.json
