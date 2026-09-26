@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İlan Panosu - Facebook Grup İlan Panosu</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f2f5;
+      color: #1c1e21;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      background: linear-gradient(135deg, #1877f2, #0d65d9);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .navbar h1 { font-size: 20px; font-weight: 700; }
+    .navbar .nav-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .navbar .nav-right a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.15);
+      transition: background 0.2s;
+    }
+    .navbar .nav-right a:hover { background: rgba(255,255,255,0.25); }
+    .navbar .nav-right a.danger { background: rgba(220,53,69,0.85); }
+    .navbar .nav-right a.danger:hover { background: rgba(220,53,69,1); }
+
+    .filter-bar {
+      background: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      position: sticky;
+      top: 60px;
+      z-index: 99;
+    }
+    .filter-bar .search-input {
+      flex: 1;
+      min-width: 180px;
+      padding: 9px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .filter-bar .search-input:focus { outline: none; border-color: #1877f2; box-shadow: 0 0 0 3px rgba(24,119,242,0.1); }
+    .filter-btn {
+      padding: 7px 14px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .filter-btn:hover { border-color: #1877f2; color: #1877f2; }
+    .filter-btn.active {
+      background: #1877f2;
+      color: #fff;
+      border-color: #1877f2;
+    }
+    .stat-badge {
+      font-size: 12px;
+      color: #888;
+      margin-left: auto;
+    }
+    .scan-info {
+      max-width: 860px;
+      margin: 8px auto 0;
+      padding: 0 16px;
+      font-size: 12px;
+      color: #888;
+    }
+    .scan-info .err { color: #c00; }
+    .logs-panel {
+      max-width: 860px;
+      margin: 8px auto;
+      padding: 12px 16px;
+      background: #1c1e21;
+      color: #ddd;
+      border-radius: 8px;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      display: none;
+    }
+    .logs-panel.open { display: block; }
+    .logs-toolbar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #333;
+      flex-wrap: wrap;
+    }
+    .logs-toolbar button {
+      background: #2a2d32;
+      color: #ccc;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .logs-toolbar button:hover { background: #3a3d42; color: #fff; }
+    .logs-toolbar button.active { background: #1877f2; color: #fff; border-color: #1877f2; }
+    .logs-content {
+      max-height: 280px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .logs-panel .log-line { margin-bottom: 3px; line-height: 1.3; }
+    .logs-panel .log-err { color: #ff6b6b; }
+    .logs-panel .log-warn { color: #f7b731; }
+    .logs-panel .log-success { color: #2ed573; }
+    .logs-panel .log-info { color: #70a1ff; }
+    .logs-toggle {
+      cursor: pointer;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.15);
+      transition: background 0.2s;
+    }
+    .logs-toggle:hover { background: rgba(255,255,255,0.25); }
+
+    .container { max-width: 860px; margin: 20px auto; padding: 0 16px; }
+
+    .feed-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      transition: all 0.2s;
+      border-left: 4px solid transparent;
+      cursor: pointer;
+    }
+    .feed-card:hover { box-shadow: 0 3px 12px rgba(0,0,0,0.1); }
+    .feed-card.read {
+      opacity: 0.55;
+      border-left-color: #ccc;
+    }
+    .feed-card.unread { border-left-color: #1877f2; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .group-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .group-tag.c0 { background: #1877f2; }
+    .group-tag.c1 { background: #e41e3f; }
+    .group-tag.c2 { background: #42b72a; }
+    .group-tag.c3 { background: #f7b731; color: #333; }
+    .group-tag.c4 { background: #9b59b6; }
+    .group-tag.c5 { background: #1abc9c; }
+    .group-tag.c6 { background: #e67e22; }
+    .group-tag.c7 { background: #2c3e50; }
+    .group-tag.c8 { background: #16a085; }
+    .group-tag.c9 { background: #d35400; }
+
+    .card-author {
+      font-size: 11px;
+      font-weight: 600;
+      color: #333;
+      background: #e4e6eb;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .card-time {
+      font-size: 11px;
+      color: #999;
+    }
+    .card-body {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #333;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .card-stats {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #65676b;
+      background: #f0f2f5;
+      border-radius: 12px;
+      padding: 3px 10px;
+    }
+    .card-copies {
+      font-size: 11px;
+      color: #65676b;
+      background: #fff8e1;
+      border: 1px solid #ffe6a0;
+      border-radius: 6px;
+      padding: 5px 9px;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1c1e21;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .card-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .card-actions a {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      background: #e7f3ff;
+      color: #1877f2;
+      transition: background 0.2s;
+    }
+    .card-actions a:hover { background: #d4e9ff; }
+    .card-actions .mark-read-btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid #ddd;
+      background: #fff;
+      cursor: pointer;
+      color: #666;
+      transition: all 0.2s;
+    }
+    .card-actions .mark-read-btn:hover { border-color: #1877f2; color: #1877f2; }
+    .card-actions .delete-post-btn {
+      margin-left: auto;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid #ddd;
+      background: #fff;
+      cursor: pointer;
+      color: #c00;
+      transition: all 0.2s;
+    }
+    .card-actions .delete-post-btn:hover { background: #fee; border-color: #c00; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #888;
+    }
+    .empty-state h2 { font-size: 18px; margin-bottom: 8px; }
+    .empty-state p { font-size: 14px; }
+
+    @media (max-width: 600px) {
+      .navbar { flex-direction: column; text-align: center; }
+      .filter-bar { flex-direction: column; }
+      .filter-bar .search-input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <h1>Facebook Grup İlan Panosu</h1>
+    <div class="nav-right">
+      <a href="#" id="refreshBtn">Yenile</a>
+      <a href="#" id="logsToggle" class="logs-toggle">📋 Loglar</a>
+      <a href="#" id="diagCopyBtn" class="logs-toggle">🩺 Teşhis Kopyala</a>
+      <a href="settings.html">Ayarlar</a>
+      <a href="#" id="clearAllBtn" class="danger">Tümünü Sil</a>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <input type="text" class="search-input" id="searchInput" placeholder="İlanlarda ara...">
+    <div id="filterButtons">
+      <button class="filter-btn active" data-filter="all">Tümü</button>
+    </div>
+    <span class="stat-badge" id="statBadge">0 ilan</span>
+  </div>
+  <div id="scanInfo" class="scan-info"></div>
+  <div class="logs-panel" id="logsPanel">
+    <div class="logs-toolbar">
+      <button class="active" data-logfilter="all">Tümü</button>
+      <button data-logfilter="err">Hata/Uyarı</button>
+      <button data-logfilter="scroll">Scroll</button>
+      <button data-logfilter="extract">İçerik/Yazar</button>
+      <button id="downloadLogsBtn" style="margin-left:auto;">💾 Log İndir (.txt)</button>
+      <button id="clearLogsBtn">🗑️ Temizle</button>
+    </div>
+    <div class="logs-content" id="logsContent"></div>
+  </div>
+
+  <div class="container" id="feedContainer">
+    <div class="empty-state">
+      <h2>Henüz ilan yok</h2>
+      <p>Ayarlar sayfasından grupları ekleyin ve tarama başlatın.</p>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
