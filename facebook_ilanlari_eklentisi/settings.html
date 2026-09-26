@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ayarlar - Facebook Grup İlan Panosu</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f2f5;
+      color: #1c1e21;
+      min-height: 100vh;
+    }
+    .navbar {
+      background: linear-gradient(135deg, #1877f2, #0d65d9);
+      color: #fff;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .navbar h1 { font-size: 20px; font-weight: 600; }
+    .navbar .nav-links { display: flex; gap: 12px; }
+    .navbar .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+      padding: 6px 16px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.15);
+      transition: background 0.2s;
+    }
+    .navbar .nav-links a:hover { background: rgba(255,255,255,0.25); }
+    .container { max-width: 800px; margin: 32px auto; padding: 0 16px; }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #333;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #555;
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: #1877f2;
+      box-shadow: 0 0 0 3px rgba(24,119,242,0.12);
+    }
+    .group-entry {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .group-entry:last-child { border-bottom: none; }
+    .group-entry input { flex: 1; }
+    .group-entry .remove-btn {
+      background: #fee;
+      color: #c00;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .group-entry .remove-btn:hover { background: #fcc; }
+    #addGroupBtn {
+      background: #e7f3ff;
+      color: #1877f2;
+      border: 1px dashed #1877f2;
+      border-radius: 8px;
+      padding: 10px;
+      width: 100%;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    #addGroupBtn:hover { background: #d4e9ff; }
+    .save-btn {
+      background: linear-gradient(135deg, #1877f2, #0d65d9);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: box-shadow 0.2s;
+    }
+    .save-btn:hover { box-shadow: 0 4px 14px rgba(24,119,242,0.35); }
+    .status {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+    }
+    .status.success { display: block; background: #d4edda; color: #155724; }
+    .status.error { display: block; background: #f8d7da; color: #721c24; }
+    .hint { font-size: 12px; color: #888; margin-top: 4px; }
+    .badge-count {
+      font-size: 12px;
+      color: #888;
+    }
+    @media (max-width: 600px) {
+      .navbar { flex-direction: column; gap: 10px; text-align: center; }
+      .group-entry { flex-direction: column; }
+      .group-entry .remove-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <h1>Facebook Grup İlan Panosu</h1>
+    <div class="nav-links">
+      <a href="dashboard.html">Panoya Dön</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Grup Yönetimi -->
+    <div class="card">
+      <div class="card-title">Taranacak Gruplar</div>
+      <p class="hint" style="margin-bottom:12px;">
+        Her grup kendi sayfasında, en yeni gönderiler sırasıyla taranır.
+        Listeyi Facebook'tan otomatik doldurabilir, istemediğiniz grupların
+        işaretini kaldırabilirsiniz.
+      </p>
+      <button id="discoverBtn" style="background:#e7f3ff;color:#1877f2;border:1px solid #1877f2;
+        border-radius:8px;padding:10px;width:100%;font-size:14px;cursor:pointer;margin-bottom:12px;">
+        🔍 Gruplarımı Facebook'tan Bul
+      </button>
+      <p class="hint" style="margin-bottom:12px;">
+        Bu düğme kısa süreliğine bir Facebook sekmesi açar, gruplarınızı listeler ve kapatır.
+      </p>
+      <div id="groupList"></div>
+      <button id="addGroupBtn">+ Yeni Grup Ekle</button>
+    </div>
+
+    <!-- Birleşik Grup Akışı -->
+    <div class="card">
+      <div class="card-title">Tüm Gruplar Akışı (önerilmez)</div>
+      <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;">
+        <input type="checkbox" id="scanUnifiedFeed" style="width:auto;margin-top:3px;">
+        <span>
+          <strong>facebook.com/groups/feed/</strong> adresini de tara
+          <span class="hint" style="display:block;margin-top:4px;">
+            Bu sayfa sınırlı sayıda gönderi gösterip <em>"Hepsini Gördün"</em> diyor.
+            Gruplara tek tek girmek çok daha derine iner. Yalnızca hızlı bir
+            ön bakış istiyorsanız açın.
+          </span>
+        </span>
+      </label>
+    </div>
+
+    <!-- Tarama Şekli -->
+    <div class="card">
+      <div class="card-title">Tarama</div>
+      <p class="hint">Otomatik tarama <strong>kapalı</strong>. Tarama yalnızca panodaki
+        <strong>&ldquo;Yenile&rdquo;</strong> düğmesine bastığınızda başlar; arka planda
+        kendiliğinden sekme açılmaz.</p>
+    </div>
+
+    <!-- Telegram Bildirimleri -->
+    <div class="card">
+      <div class="card-title">Telegram Bildirimleri (isteğe bağlı)</div>
+      <div class="form-group">
+        <label for="botToken">Telegram Bot Token</label>
+        <input type="password" id="botToken" placeholder="123456:ABC-DEF1234ghijk...">
+      </div>
+      <div class="form-group">
+        <label for="chatId">Telegram Chat ID</label>
+        <input type="text" id="chatId" placeholder="-1001234567890">
+      </div>
+      <p class="hint">İkisini de boş bırakırsanız Telegram bildirimi gönderilmez.</p>
+    </div>
+
+    <!-- Kaydet -->
+    <button class="save-btn" id="saveBtn">Ayarları Kaydet</button>
+    <div id="statusMessage" class="status"></div>
+  </div>
+
+  <script src="settings.js"></script>
+</body>
+</html>
